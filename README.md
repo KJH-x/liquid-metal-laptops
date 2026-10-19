@@ -36,6 +36,8 @@
 ```text
 liquid-metal-laptops/
 ├── index.html                 # 站点入口（自包含：内联 CSS/JS + 内嵌数据）
+├── index.json                 # 轻量 JSON 索引（机器可读）
+├── index.md                   # 轻量索引的 Markdown 版（按品牌分组）
 ├── favicon.svg                # 站点图标
 ├── data/
 │   └── products.json          # 最终数据集（构建产物 / 可下载）
@@ -49,6 +51,7 @@ liquid-metal-laptops/
 │   └── analysis-brief.txt                    # 核查结论摘要
 ├── pipeline/                  # 构建流水线
 │   ├── build_html.py          # data/products.json + template.html → index.html
+│   ├── build_index.py         # data/products.json → index.json + index.md
 │   ├── template.html          # 页面模板（含 __DATA_JSON__ 占位符）
 │   ├── flat.css               # 扁平化主题样式（模板内联来源）
 │   └── validate.py            # 校验内嵌 JSON 与脚本语法
@@ -56,6 +59,16 @@ liquid-metal-laptops/
 ├── README.md
 └── LICENSE
 ```
+
+## 机器可读端点
+
+| 端点 | 格式 | 说明 |
+| --- | --- | --- |
+| `/index.json` | JSON | 轻量索引：名称、ID、品牌、年份、SKU、是否液金、类型、目标、证据等级、状态、GPU/CPU |
+| `/index.md` | Markdown | `/index.json` 的表格化版本，按品牌分组 |
+| `/data/products.json` | JSON | 完整数据集（含来源、逐条依据、拼音与检索字段） |
+
+`index.json` / `index.md` 由 `pipeline/build_index.py` 从 `data/products.json` 生成，不包含拼音、分类路径与检索分词字段。
 
 ## 数据格式
 
@@ -86,7 +99,8 @@ evidence{grade,ids[],conflict}
 
 ```bash
 python pipeline/build_html.py     # 用 data/products.json 重建 index.html
-python pipeline/validate.py       # 校验内嵌 JSON 与脚本语法（需 Node.js）
+python pipeline/build_index.py    # 重建 index.json + index.md
+python pipeline/validate.py       # 校验内嵌 JSON、索引与脚本语法（需 Node.js）
 ```
 
 ## 免责声明
